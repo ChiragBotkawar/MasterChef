@@ -1,0 +1,205 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum DietType {
+  VEG
+  NON_VEG
+  VEGAN
+  EGGETARIAN
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum SuggestionType {
+  RECIPE
+  REPLACEMENT
+  TASTE
+  HEALTHY_VARIATION
+  SPICY_VARIATION
+  FRIDGE_SCAN
+}
+
+model User {
+  id            String          @id @default(cuid())
+  name          String?
+  email         String          @unique
+  emailVerified DateTime?
+  image         String?
+  passwordHash  String?
+  accounts      Account[]
+  sessions      Session[]
+  recipes       Recipe[]        @relation("RecipeAuthor")
+  favorites     Favorite[]
+  searchHistory SearchHistory[]
+  suggestions   AiSuggestion[]
+  uploads       UploadedImage[]
+  reviews       Review[]
+  ratings       Rating[]
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Ingredient {
+  id        String             @id @default(cuid())
+  name      String             @unique
+  category  String
+  aliases   String[]           @default([])
+  recipes   RecipeIngredient[]
+  createdAt DateTime           @default(now())
+}
+
+model Recipe {
+  id               String             @id @default(cuid())
+  authorId         String?
+  title            String
+  slug             String             @unique
+  summary          String
+  cuisine          String
+  dietType         DietType
+  difficulty       Difficulty
+  imageUrl         String?
+  cookTimeMinutes  Int
+  prepTimeMinutes  Int
+  calories         Int
+  proteinGrams     Int
+  carbsGrams       Int
+  fatGrams         Int
+  servings         Int
+  budgetLevel      Int                @default(2)
+  matchPercent     Int                @default(0)
+  tasteScore       Int                @default(0)
+  instructions     String[]
+  chefTips         String[]
+  videoUrl         String?
+  ingredients      RecipeIngredient[]
+  favorites        Favorite[]
+  reviews          Review[]
+  ratings          Rating[]
+  author           User?              @relation("RecipeAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@index([cuisine, dietType, difficulty])
+  @@index([slug])
+}
+
+model RecipeIngredient {
+  id           String     @id @default(cuid())
+  recipeId     String
+  ingredientId String
+  amount       String
+  optional     Boolean    @default(false)
+  recipe       Recipe     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+
+  @@unique([recipeId, ingredientId])
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  recipeId  String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe    Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, recipeId])
+}
+
+model SearchHistory {
+  id          String   @id @default(cuid())
+  userId      String?
+  ingredients String[]
+  filters     Json
+  resultCount Int
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+}
+
+model AiSuggestion {
+  id        String         @id @default(cuid())
+  userId    String?
+  type      SuggestionType
+  prompt    String
+  response  Json
+  model     String
+  user      User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt DateTime       @default(now())
+}
+
+model UploadedImage {
+  id                  String   @id @default(cuid())
+  userId              String?
+  url                 String
+  detectedIngredients String[]
+  confidence          Int
+  user                User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt           DateTime @default(now())
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  userId    String
+  recipeId  String
+  body      String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe    Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Rating {
+  id        String   @id @default(cuid())
+  userId    String
+  recipeId  String
+  value     Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe    Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, recipeId])
+}

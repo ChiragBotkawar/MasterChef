@@ -1,0 +1,80 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 36 40% 98%;
+    --foreground: 218 24% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 218 24% 12%;
+    --primary: 10 89% 58%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 155 27% 90%;
+    --secondary-foreground: 166 47% 17%;
+    --muted: 36 22% 92%;
+    --muted-foreground: 218 11% 43%;
+    --accent: 42 89% 63%;
+    --accent-foreground: 31 40% 14%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 32 18% 84%;
+    --input: 32 18% 84%;
+    --ring: 10 89% 58%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 220 24% 8%;
+    --foreground: 42 34% 94%;
+    --card: 220 22% 11%;
+    --card-foreground: 42 34% 94%;
+    --primary: 10 89% 62%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 172 20% 17%;
+    --secondary-foreground: 154 34% 88%;
+    --muted: 220 18% 16%;
+    --muted-foreground: 42 12% 70%;
+    --accent: 42 89% 60%;
+    --accent-foreground: 32 48% 12%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 220 16% 20%;
+    --input: 220 16% 20%;
+    --ring: 10 89% 62%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "ss01", "ss02", "cv01", "cv03";
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / .22);
+  }
+}
+
+@layer utilities {
+  .glass {
+    @apply border border-white/35 bg-white/70 shadow-premium backdrop-blur-2xl dark:border-white/10 dark:bg-white/[.06];
+  }
+
+  .surface-grid {
+    background-image:
+      linear-gradient(hsl(var(--foreground) / .055) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--foreground) / .055) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+}
